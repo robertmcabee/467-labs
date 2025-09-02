@@ -82,6 +82,6 @@ architecture de10nano_arch of de10nano_top is
 
 begin
 
-  sw(3 downto 0) <= led(3 downto 0)
+  led(3 downto 0) <= sw(3 downto 0);
   
 end architecture de10nano_arch;
