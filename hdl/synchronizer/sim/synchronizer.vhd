@@ -10,17 +10,20 @@ entity synchronizer is
     );
 end entity synchronizer;
 
-signal Q1 : std_logic;
-
 architecture synchronizer_arch of synchronizer is
+
+signal Q1, Q2 : std_logic := '0';
+
+begin
 
 process(clk)
     begin
         if rising_edge(clk) then
-            -- output <= input
-            Q1 <= async
-            sync <= Q1
+            Q1 <= async;
+            Q2 <= Q1;
         end if;
 end process;
 
-end architecture;
+sync <= Q2;
+
+end architecture synchronizer_arch;
