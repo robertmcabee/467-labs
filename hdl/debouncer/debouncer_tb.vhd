@@ -19,9 +19,9 @@ architecture testbench of debouncer_tb is
 
   type time_array is array (natural range<>) of time;
 
-  signal clk_tb     : std_ulogic := '0';
-  signal rst_tb     : std_ulogic := '0';
-  signal bouncer_tb : std_ulogic := '0';
+  signal clk_tb     : std_logic := '0';
+  signal rst_tb     : std_logic := '0';
+  signal bouncer_tb : std_logic := '0';
 
   constant BOUNCE_PERIOD : time := 100 ns;
 
@@ -33,7 +33,7 @@ architecture testbench of debouncer_tb is
   constant DEBOUNCE_CYCLES_10US     : natural := DEBOUNCE_TIME_10US / BOUNCE_PERIOD;
   constant DEBOUNCE_CLK_CYCLES_10US : natural := DEBOUNCE_TIME_10US / CLK_PERIOD;
 
-  signal debounced_tb : std_ulogic_vector(0 to 1);
+  signal debounced_tb : std_logic_vector(0 to 1);
 
   constant DEBOUNCE_TIMES : time_array(0 to 1) :=
   (
@@ -54,10 +54,10 @@ architecture testbench of debouncer_tb is
   );
 
   procedure bounce_signal (
-    signal bounce          : out std_ulogic;
+    signal bounce          : out std_logic;
     constant BOUNCE_PERIOD : time;
     constant BOUNCE_CYCLES : natural;
-    constant FINAL_VALUE   : std_ulogic
+    constant FINAL_VALUE   : std_logic
   ) is
 
     -- If BOUNCE_CYCLES is not an integer multiple of 4, the division
@@ -169,7 +169,7 @@ begin
     -- To view this variable in the Questa waveform display, you need to
     -- turn on "apply full visibility to all modules (full debug mode)" in
     -- the Optimization Options dialog.
-    variable debounced_expected : std_ulogic := '0';
+    variable debounced_expected : std_logic := '0';
 
   begin
 

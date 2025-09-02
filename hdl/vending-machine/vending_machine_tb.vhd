@@ -17,11 +17,11 @@ end entity vending_machine_tb;
 
 architecture testbench of vending_machine_tb is
 
-  signal clk_tb      : std_ulogic := '0';
-  signal rst_tb      : std_ulogic := '0';
-  signal nickel_tb   : std_ulogic := '0';
-  signal dime_tb     : std_ulogic := '0';
-  signal dispense_tb : std_ulogic;
+  signal clk_tb      : std_logic := '0';
+  signal rst_tb      : std_logic := '0';
+  signal nickel_tb   : std_logic := '0';
+  signal dime_tb     : std_logic := '0';
+  signal dispense_tb : std_logic;
   signal amount_tb   : natural range 0 to 15;
 
   type coins_transaction_type is record

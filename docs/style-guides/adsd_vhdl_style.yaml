@@ -27,9 +27,9 @@ rule :
     structure:
       action: add
 
-  # Set (soft) maximum line length to 80 characters
+  # Set (soft) maximum line length to 120 characters
   length_001:
-    length: 80
+    length: 120
   
   # Only let us declare one signal per line
   signal_015 :
@@ -109,8 +109,26 @@ rule :
   library_003:
     style: 'allow_comment'
 
+  # Don't require blank line above for loop
+  loop_statement_200:
+    disable: True
+
   # Don't require blank line after "when =>" in case statements
   case_200 :
+    disable: True
+  
+  # Don't require blank lines above end statements
+  case_009:
+    disable: True
+  process_023:
+    disable: True
+  subprogram_body_204:
+    disable: True
+
+  # Don't require blank lines after begin in a processes or subprograms
+  process_022:
+    disable: True
+  subprogram_body_203:
     disable: True
   
   # Don't require blank lines after the "loop" statement
