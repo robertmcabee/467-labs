@@ -68,7 +68,7 @@ begin
 
   duv : entity work.debouncer
     generic map (
-      CLK_FREQUENCY => 50_000_000,
+      CLK_FREQUENCY => CLK_FREQUENCY,
       DEBOUNCE_TIME => DEBOUNCE_TIME_1US
     )
     port map (
