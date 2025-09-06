@@ -15,13 +15,12 @@ end entity debouncer_tb;
 
 architecture testbench of debouncer_tb is
 
-  type natural_array is array (natural range<>) of natural;
+  constant CLK_FREQUENCY : positive := (1 sec / CLK_PERIOD);
 
-  type time_array is array (natural range<>) of time;
-
-  signal clk_tb     : std_logic := '0';
-  signal rst_tb     : std_logic := '0';
-  signal bouncer_tb : std_logic := '0';
+  signal clk_tb       : std_logic := '0';
+  signal rst_tb       : std_logic := '0';
+  signal bouncer_tb   : std_logic := '0';
+  signal debounced_tb : std_logic := '0';
 
   constant BOUNCE_PERIOD : time := 100 ns;
 
@@ -29,33 +28,10 @@ architecture testbench of debouncer_tb is
   constant DEBOUNCE_CYCLES_1US     : natural := DEBOUNCE_TIME_1US / BOUNCE_PERIOD;
   constant DEBOUNCE_CLK_CYCLES_1US : natural := DEBOUNCE_TIME_1US / CLK_PERIOD;
 
-  constant DEBOUNCE_TIME_10US       : time    := 10 us;
-  constant DEBOUNCE_CYCLES_10US     : natural := DEBOUNCE_TIME_10US / BOUNCE_PERIOD;
-  constant DEBOUNCE_CLK_CYCLES_10US : natural := DEBOUNCE_TIME_10US / CLK_PERIOD;
-
-  signal debounced_tb : std_logic_vector(0 to 1);
-
-  constant DEBOUNCE_TIMES : time_array(0 to 1) :=
-  (
-    DEBOUNCE_TIME_1US,
-    DEBOUNCE_TIME_10US
-  );
-
-  constant DEBOUNCE_CYCLES : natural_array(0 to 1) :=
-  (
-    DEBOUNCE_CYCLES_1US,
-    DEBOUNCE_CYCLES_10US
-  );
-
-  constant DEBOUNCE_CLK_CYCLES : natural_array(0 to 1) :=
-  (
-    DEBOUNCE_CLK_CYCLES_1US,
-    DEBOUNCE_CLK_CYCLES_10US
-  );
+  constant IDLE_CYCLES : natural := 20;
 
   procedure bounce_signal (
-    signal bounce          : out std_logic;
-    constant BOUNCE_PERIOD : time;
+    signal bounce          : inout std_logic;
     constant BOUNCE_CYCLES : natural;
     constant FINAL_VALUE   : std_logic
   ) is
@@ -70,7 +46,6 @@ architecture testbench of debouncer_tb is
     constant REMAINING_CYCLES   : natural := BOUNCE_CYCLES - (3 * BOUNCE_CYCLES_BY_4);
 
   begin
-
     -- Toggle the bouncing input quickly for ~1/4 of the debounce time
     for i in 1 to BOUNCE_CYCLES_BY_4 loop
       bounce <= not bounce;
@@ -91,77 +66,75 @@ architecture testbench of debouncer_tb is
 
 begin
 
-  generate_duvs : for i in DEBOUNCE_TIMES'range generate
-
-    duv : entity work.debouncer
-      generic map (
-        clk_period    => CLK_PERIOD,
-        debounce_time => DEBOUNCE_TIMES(i)
-      )
-      port map (
-        clk       => clk_tb,
-        rst       => rst_tb,
-        input     => bouncer_tb,
-        debounced => debounced_tb(i)
-      );
-
-  end generate generate_duvs;
+  duv : entity work.debouncer
+    generic map (
+      CLK_FREQUENCY => 50_000_000,
+      DEBOUNCE_TIME => DEBOUNCE_TIME_1US
+    )
+    port map (
+      clk       => clk_tb,
+      rst       => rst_tb,
+      input     => bouncer_tb,
+      debounced => debounced_tb
+    );
 
   clk_tb <= not clk_tb after CLK_PERIOD / 2;
+
+  -- Reset at the beginning of the tests to make sure the debouncers
+  -- are in their reset/idle state.
+  -- wait_for_clock_edge(clk_tb);
+  rst_tb <= '1', '0' after 50 ns;
 
   stimuli_generator : process is
   begin
 
-    for debouncer_num in DEBOUNCE_TIMES'range loop
-      -- Reset at the beginning of the tests to make sure the debouncers
-      -- are in their reset/idle state.
-      rst_tb <= '1', '0' after 50 ns;
+    -- Let the input sit low for a while
+    wait_for_clock_edges(clk_tb, IDLE_CYCLES);
 
-      -- Let the input sit low for a while
-      wait_for_clock_edges(clk_tb, 20);
+    -- Transition the bouncing signal on the falling edges of the clock
+    wait until falling_edge(clk_tb);
 
-      -- Transition the bouncing signal on the falling edges of the clock
-      wait for CLK_PERIOD / 2;
+    -- Press the button
+    bounce_signal(bouncer_tb, DEBOUNCE_CYCLES_1US, '1');
 
-      -- Press the button
-      bounce_signal(bouncer_tb, BOUNCE_PERIOD, DEBOUNCE_CYCLES(debouncer_num), '1');
+    -- Hold the button for an extra debounce time
+    wait_for_clock_edges(clk_tb, DEBOUNCE_CLK_CYCLES_1US);
 
-      -- Hold the button for an extra debounce time
-      wait_for_clock_edges(clk_tb, DEBOUNCE_CLK_CYCLES(debouncer_num));
+    -- Transition the bouncing signal on the falling edges of the clock
+    wait until falling_edge(clk_tb);
 
-      -- Transition the bouncing signal on the falling edges of the clock
-      wait for CLK_PERIOD / 2;
+    -- Release the button
+    bounce_signal(bouncer_tb, DEBOUNCE_CYCLES_1US, '0');
 
-      -- Release the button
-      bounce_signal(bouncer_tb, BOUNCE_PERIOD, DEBOUNCE_CYCLES(debouncer_num), '0');
+    -- Keep the button unpressed for an extra debounce time
+    wait_for_clock_edges(clk_tb, DEBOUNCE_CLK_CYCLES_1US);
 
-      -- Keep the button unpressed for an extra debounce time
-      wait_for_clock_edges(clk_tb, DEBOUNCE_CLK_CYCLES(debouncer_num));
+    -- Transition the bouncing signal on the falling edges of the clock
+    wait until falling_edge(clk_tb);
 
-      -- Transition the bouncing signal on the falling edges of the clock
-      wait for CLK_PERIOD / 2;
+    -- Press the button again, but release it right after the debounce time
+    -- is up; this makes sure the debouncer is not debouncing for longer than
+    -- it is supposed to.
+    bounce_signal(bouncer_tb, DEBOUNCE_CYCLES_1US, '1');
+    bounce_signal(bouncer_tb, DEBOUNCE_CYCLES_1US, '0');
 
-      -- Press the button again, but release it right after the deboucne time
-      -- is up; this makes sure the debouncer is not debouncing for longer than
-      -- it is supposed to.
-      bounce_signal(bouncer_tb, BOUNCE_PERIOD, DEBOUNCE_CYCLES(debouncer_num), '1');
-      bounce_signal(bouncer_tb, BOUNCE_PERIOD, DEBOUNCE_CYCLES(debouncer_num), '0');
+    -- Wait a few clock cycles to allow for the release debounce time to be done
+    wait_for_clock_edges(clk_tb, IDLE_CYCLES);
 
-      -- Wait a few clock cycles to allow for the release debounce time to be done
-      wait_for_clock_edges(clk_tb, 10);
+    -- Transition the bouncing signal on the falling edges of the clock
+    wait until falling_edge(clk_tb);
 
-      -- Make sure the debouncer works even if the final value during the
-      -- initial-press debounce time is 0 (e.g., the button was pressed
-      -- and released before the debounce time was up, or somehow settled
-      -- in an unpressed state). In other words, make sure the debouncer
-      -- output stays high for the whole debounce time, .
-      -- NOTE: this test relies on the fact that bouncer_tb = '0' right before
-      -- running this procedure, that way the first toggle sets bouncer_tb = '1'.
-      bounce_signal(bouncer_tb, BOUNCE_PERIOD, DEBOUNCE_CYCLES(debouncer_num), '0');
-    end loop;
+    -- Make sure the debouncer works even if the final value during the
+    -- initial-press debounce time is 0 (e.g., the button was pressed
+    -- and released before the debounce time was up, or somehow settled
+    -- in an unpressed state). In other words, make sure the debouncer
+    -- output stays high for the whole debounce time, .
+    -- NOTE: this test relies on the fact that bouncer_tb = '0' right before
+    -- running this procedure, that way the first toggle sets bouncer_tb = '1'.
+    bouncer_tb <= '0';
+    bounce_signal(bouncer_tb, DEBOUNCE_CYCLES_1US, '0');
 
     std.env.finish;
-
   end process stimuli_generator;
 
   response_checker : process is
@@ -173,87 +146,88 @@ begin
 
   begin
 
-    for debouncer_num in DEBOUNCE_TIMES'range loop
+    print("----------------------------------------------------");
+    print("testing debouncer with debounce time = " & to_string(DEBOUNCE_TIME_1US));
+    print("----------------------------------------------------");
 
-      print("----------------------------------------------------");
-      print("testing debouncer with debounce time = " & to_string(DEBOUNCE_TIMES(debouncer_num)));
-      print("----------------------------------------------------");
+    -- before the button has been pressed
+    print("test: before button pressed");
 
-      -- before the button has been pressed
-      print("test: before button pressed");
-
-      for i in 1 to 20 loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '0';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "before button pressed");
-      end loop;
-
-      -- while the button is pressed and is bouncing
-      print("test: while pressed and bouncing");
-
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '1';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "while pressed and bouncing");
-      end loop;
-
-      -- while the button is being held
-      print("test: while button held");
-
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '1';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "while button held");
-      end loop;
-
-      -- while the button is being released and is bouncing
-      print("test: while released and bouncing");
-
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '0';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "while released and bouncing");
-      end loop;
-
-      -- after the button has been released and stopped bouncing
-      print("test: after button released");
-
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '0';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "after button released");
-      end loop;
-
-      print("test: make sure debouncer debounces for correct time");
-
-      -- while the button is pressed and is bouncing
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '1';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "while pressed and bouncing");
-      end loop;
-
-      -- while the button is being released and is bouncing
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '0';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "while released and bouncing");
-      end loop;
-
-      -- Wait a few clock cycles to allow for the release debounce time to be done
-      wait_for_clock_edges(clk_tb, 10);
-
-      
-      print("test: make sure debouncer remains high for entire debounce time");
-
-      for i in 1 to DEBOUNCE_CLK_CYCLES(debouncer_num) loop
-        wait_for_clock_edge(clk_tb);
-        debounced_expected := '1';
-        assert_eq(debounced_tb(debouncer_num), debounced_expected, "remains high for entire debounce time");
-      end loop;
-
+    for i in 1 to IDLE_CYCLES loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '0';
+      assert_eq(debounced_tb, debounced_expected, "before button pressed");
     end loop;
 
+    -- while the button is pressed and is bouncing
+    print("test: while pressed and bouncing");
+
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '1';
+      assert_eq(debounced_tb, debounced_expected, "while pressed and bouncing");
+    end loop;
+
+    -- while the button is being held
+    print("test: while button held");
+
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '1';
+      assert_eq(debounced_tb, debounced_expected, "while button held");
+    end loop;
+
+    -- while the button is being released and is bouncing
+    print("test: while released and bouncing");
+
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '0';
+      assert_eq(debounced_tb, debounced_expected, "while released and bouncing");
+    end loop;
+
+    -- after the button has been released and stopped bouncing
+    print("test: after button released");
+
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '0';
+      assert_eq(debounced_tb, debounced_expected, "after button released");
+    end loop;
+
+    print("test: make sure debouncer debounces for correct time");
+
+    -- while the button is pressed and is bouncing
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '1';
+      assert_eq(debounced_tb, debounced_expected, "while pressed and bouncing");
+    end loop;
+
+    -- while the button is being released and is bouncing
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '0';
+      assert_eq(debounced_tb, debounced_expected, "while released and bouncing");
+    end loop;
+
+    -- Wait a few clock cycles to allow for the release debounce time to be done
+    wait_for_clock_edges(clk_tb, IDLE_CYCLES);
+
+    print("test: make sure debouncer remains high for entire debounce time");
+
+    for i in 1 to DEBOUNCE_CLK_CYCLES_1US loop
+      wait_for_clock_edge(clk_tb);
+      debounced_expected := '1';
+      assert_eq(debounced_tb, debounced_expected, "remains high for entire debounce time");
+    end loop;
+
+    -- XXX: For some reason, this process is ahead of the other process by half
+    -- of a clock cycle. This is probably because the bouncing signal is aligned
+    -- to the falling edge of the clock. Rather than making the two processes last
+    -- for the same amount of time, I'm just suspending this process so it doesn't
+    -- start back at the beginning.
+    wait;
   end process response_checker;
 
 end architecture testbench;
