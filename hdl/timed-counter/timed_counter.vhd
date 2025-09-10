@@ -15,9 +15,8 @@ end entity timed_counter;
 
 architecture timed_counter_arch of timed_counter is
 
-constant count_limit : integer := integer(COUNT_TIME / (1 sec / CLK_FREQUENCY));
-
-signal count : integer := 0;
+constant COUNT_LIMIT : integer := integer(COUNT_TIME / (1 sec / CLK_FREQUENCY));
+signal count : integer range 0 to COUNT_LIMIT := 0;
 
 begin
 
@@ -25,14 +24,12 @@ Count_Process : process (clk)
     begin
         if rising_edge(clk) then
             if enable = true then
-                if (count_limit = count) then
+                if (COUNT_LIMIT = count) then
                     done <= true;
                     count <= count + 1;
-                elsif (count > count_limit) then
-                    done <= false;
-                    count <= 1;
                 else
                     count <= count + 1;
+                    done <= false;
                 end if;
             else
                 count <= 0;
