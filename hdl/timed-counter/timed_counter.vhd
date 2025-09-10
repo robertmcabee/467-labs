@@ -13,3 +13,30 @@ entity timed_counter is
     );
 end entity timed_counter;
 
+architecture timed_counter_arch of timed_counter is
+
+constant count_limit : integer := integer(COUNT_TIME / (1 sec / CLK_FREQUENCY));
+
+signal count : integer := 0;
+
+begin
+
+Count_Process : process (clk)
+    begin
+        if enable = true then
+            if (count_limit = count) then
+                done <= true;
+                count <= count + 1;
+            elsif (count_limit > count) then
+                done <= false;
+                count <= 1;
+            elsif rising_edge(clk) then
+                count <= count + 1;
+            end if;
+        else
+            count <= 0;
+            done <= false;
+        end if;
+end process Count_Process;
+
+end architecture timed_counter_arch;
