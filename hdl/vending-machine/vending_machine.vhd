@@ -14,7 +14,7 @@ end entity vending_machine;
 
 architecture vending_machine_arch of vending_machine is
 
-type State_Type is (S0, S5, S10, S15)
+type State_Type is (S0, S5, S10, S15);
 signal current_state, next_state : State_Type;
 
 begin
