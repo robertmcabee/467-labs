@@ -26,7 +26,7 @@ Count_Process : process (clk)
             if enable = true then
                 if (COUNT_LIMIT = count) then
                     done <= true;
-                    count <= count + 1;
+                    count <= 0;
                 else
                     count <= count + 1;
                     done <= false;
