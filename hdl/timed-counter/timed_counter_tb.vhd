@@ -45,6 +45,8 @@ clk_tb <= not clk_tb after CLK_PERIOD / 2;
 
 stimuli_and_checker : process
     begin
+
+    ----------------------------------------------
     -- test 100 ns timer when it's enabled
     print("testing 100 ns timer: enabled");
     wait_for_clock_edge(clk_tb);
@@ -54,19 +56,62 @@ stimuli_and_checker : process
     -- There should be 5 clock cycles between enable being latched in
     -- and the done output going high. That means we have 6 rising clock
     -- edges that we need to test.
-    for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+    for clock_cycle in 0 to ((HUNDRED_NS / CLK_PERIOD) - 1) loop
+        wait_for_clock_edge(clk_tb);
+    end loop;
+    wait_for_clock_edge(clk_tb);
+    assert_true(done_100ns_tb, "ERROR: Not done");
+    enable_100ns_tb <= false;
+    wait_for_clock_edge(clk_tb);
+
+    ----------------------------------------------
+    
+    enable_100ns_tb <= true;
+    print("testing 100 ns timer: disabled");
+    for clock_cycle in 0 to ((HUNDRED_NS / CLK_PERIOD) - 1) loop
+        wait_for_clock_edge(clk_tb);
+        assert_false(done_100ns_tb, "ERROR: Done early");
+    end loop;
+    wait_for_clock_edge(clk_tb);
+    enable_100ns_tb <= false;
+    wait_for_clock_edge(clk_tb);
+    assert_false(done_100ns_tb, "ERROR: Done stayed on for more than one clock cycle");
+    wait_for_clock_edge(clk_tb);
+
+    ----------------------------------------------
+
+    enable_100ns_tb <= true;
+    print("testing 100 ns timer: multiple periods");
+    for clock_cycle in 0 to ((HUNDRED_NS / CLK_PERIOD) - 1) loop
         wait_for_clock_edge(clk_tb);
         assert_false(done_100ns_tb, "ERROR: Done early");
     end loop;
     wait_for_clock_edge(clk_tb);
     assert_true(done_100ns_tb, "ERROR: Not done");
+    for clock_cycle in 0 to ((HUNDRED_NS / CLK_PERIOD) - 1) loop
+        wait_for_clock_edge(clk_tb);
+        assert_false(done_100ns_tb, "ERROR: Done early");
+    end loop;
+    wait_for_clock_edge(clk_tb);
+    assert_true(done_100ns_tb, "ERROR: Not done");
+    enable_100ns_tb <= false;
+    wait_for_clock_edge(clk_tb);
+    assert_false(done_100ns_tb, "ERROR: Done stayed on for more than one clock cycle");
 
-    -- Add additional test cases here.
-    print("testing 100 ns timer: disabled");
-
-    print("testing 100 ns timer: multiple periods");
-
+    enable_100ns_tb <= true;
     print("testing 100 ns timer: disable resets counter");
+    for clock_cycle in 0 to ((HUNDRED_NS / CLK_PERIOD) - 1) loop
+        wait_for_clock_edge(clk_tb);
+        if clock_cycle = 2 then
+            enable_100ns_tb <= false;
+        else
+            enable_100ns_tb <= true;
+        end if;
+    end loop;
+    wait_for_clock_edge(clk_tb);
+    assert_false(done_100ns_tb, "ERROR: Not disabled by toggling enable for one clock cycle");
+    wait_for_clock_edge(clk_tb);
+    assert_false(done_100ns_tb, "ERROR: Not disabled by toggling enable for one clock cycle");
 
     print("Tests are done.");
     std.env.finish;
