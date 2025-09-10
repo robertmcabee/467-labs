@@ -10,15 +10,15 @@ end entity timed_counter_tb;
 architecture testbench of timed_counter_tb is
 
 component timed_counter is
-generic (
-CLK_FREQUENCY : natural := 50_000_000;
-COUNT_TIME : time
-);
-port (
-clk : in std_logic;
-enable : in boolean;
-done : out boolean
-);
+    generic (
+        CLK_FREQUENCY : natural := 50_000_000;
+        COUNT_TIME : time
+    );
+    port (
+        clk    : in std_logic;
+        enable : in boolean;
+        done   : out boolean
+    );
 end component timed_counter;
 
 signal clk_tb : std_logic := '0';
@@ -32,42 +32,45 @@ begin
 
 dut_100ns_counter : component timed_counter
 generic map (
-CLK_FREQUENCY => (1 sec / CLK_PERIOD),
-COUNT_TIME => HUNDRED_NS
+    CLK_FREQUENCY => (1 sec / CLK_PERIOD),
+    COUNT_TIME    => HUNDRED_NS
 )
 port map (
-clk => clk_tb,
-enable => enable_100ns_tb,
-done => done_100ns_tb
+    clk    => clk_tb,
+    enable => enable_100ns_tb,
+    done   => done_100ns_tb
 );
 
 clk_tb <= not clk_tb after CLK_PERIOD / 2;
 
 stimuli_and_checker : process
-begin
--- test 100 ns timer when it's enabled
-print("testing 100 ns timer: enabled");
-wait_for_clock_edge(clk_tb);
-enable_100ns_tb <= true;
+    begin
+    -- test 100 ns timer when it's enabled
+    print("testing 100 ns timer: enabled");
+    wait_for_clock_edge(clk_tb);
+    enable_100ns_tb <= true;
 
--- Loop for enough clock cycles to have the done output go high.
--- There should be 5 clock cycles between enable being latched in
--- and the done output going high. That means we have 6 rising clock
--- edges that we need to test.
-for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
-wait_for_clock_edge(clk_tb);
--- Test whether the counter's done output is correct.
-end loop;
+    -- Loop for enough clock cycles to have the done output go high.
+    -- There should be 5 clock cycles between enable being latched in
+    -- and the done output going high. That means we have 6 rising clock
+    -- edges that we need to test.
+    for clock_cycle in 0 to (HUNDRED_NS / CLK_PERIOD) loop
+        wait_for_clock_edge(clk_tb);
+        assert_false(done_100ns_tb, "ERROR: Done early");
+    end loop;
+    wait_for_clock_edge(clk_tb);
+    assert_true(done_100ns_tb, "ERROR: Not done");
 
--- Add additional test cases here.
-print("testing 100 ns timer: disabled");
+    -- Add additional test cases here.
+    print("testing 100 ns timer: disabled");
 
-print("testing 100 ns timer: multiple periods");
+    print("testing 100 ns timer: multiple periods");
 
-print("testing 100 ns timer: disable resets counter");
+    print("testing 100 ns timer: disable resets counter");
 
--- Tests are done :)
-std.env.finish;
+    print("Tests are done.");
+    std.env.finish;
+
 end process stimuli_and_checker;
 
 end architecture testbench;

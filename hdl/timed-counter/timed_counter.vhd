@@ -23,19 +23,21 @@ begin
 
 Count_Process : process (clk)
     begin
-        if enable = true then
-            if (count_limit = count) then
-                done <= true;
-                count <= count + 1;
-            elsif (count_limit > count) then
+        if rising_edge(clk) then
+            if enable = true then
+                if (count_limit = count) then
+                    done <= true;
+                    count <= count + 1;
+                elsif (count > count_limit) then
+                    done <= false;
+                    count <= 1;
+                else
+                    count <= count + 1;
+                end if;
+            else
+                count <= 0;
                 done <= false;
-                count <= 1;
-            elsif rising_edge(clk) then
-                count <= count + 1;
             end if;
-        else
-            count <= 0;
-            done <= false;
         end if;
 end process Count_Process;
 
