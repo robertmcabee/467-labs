@@ -22,7 +22,7 @@ architecture async_conditioner_arch of async_conditioner is
 begin
 
 
-    synchronizer_component : entity work.synchronizer is
+    synchronizer_component : entity work.synchronizer
         port map (
             clk => clk,
             async => async,
@@ -30,9 +30,9 @@ begin
         );
 
 
-    debouncer_component : entity work.debouncer is
+    debouncer_component : entity work.debouncer
         generic map (
-            CLK_FREQUENCY => CLK_FREQUENCY;
+            CLK_FREQUENCY => CLK_FREQUENCY,
             DEBOUNCE_TIME => DEBOUNCE_TIME
         )
         port map (
@@ -43,7 +43,7 @@ begin
         );
     
 
-    one_pulse_component : entity work.one_pulse is
+    one_pulse_component : entity work.one_pulse
         port map (
             clk => clk,
             rst => rst,
