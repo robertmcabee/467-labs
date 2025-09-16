@@ -55,6 +55,12 @@ package assert_pkg is
     msg      : string
   );
 
+  procedure assert_eq (
+    actual   : signed;
+    expected : signed;
+    msg      : string
+  );
+
   procedure assert_that (
     msg  : string;
     expr : boolean
@@ -81,6 +87,12 @@ package assert_pkg is
     msg      : string;
     actual   : unsigned;
     expected : unsigned
+  );
+
+  procedure assert_that (
+    msg      : string;
+    actual   : signed;
+    expected : signed
   );
 
   procedure assert_that (
@@ -161,6 +173,15 @@ package body assert_pkg is
   procedure assert_eq (
     actual   : unsigned;
     expected : unsigned;
+    msg      : string
+  ) is
+  begin
+    assert_that(msg, actual, expected);
+  end procedure assert_eq;
+
+  procedure assert_eq (
+    actual   : signed;
+    expected : signed;
     msg      : string
   ) is
   begin
@@ -262,6 +283,22 @@ package body assert_pkg is
     msg      : string;
     actual   : unsigned;
     expected : unsigned
+  ) is
+  begin
+
+    if (actual /= expected) then
+      report "error in test case '" & msg & "'" & LF & "     " &
+             "actual: " & to_string(actual) & ", " &
+             "expected: " & to_string(expected)
+        severity failure;
+    end if;
+
+  end procedure assert_that;
+
+  procedure assert_that (
+    msg      : string;
+    actual   : signed;
+    expected : signed
   ) is
   begin
 
