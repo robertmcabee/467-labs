@@ -19,7 +19,7 @@ architecture debouncer_arch of debouncer is
 
 constant COUNT_LIMIT : integer := integer(DEBOUNCE_TIME / (1 sec / CLK_FREQUENCY));
 signal count : integer range 0 to COUNT_LIMIT := 0;
-signal stable : std_logic := '0';
+signal stable : std_logic := '0'; -- always equivalent to `debounced` output
 signal ignoring : boolean := false;
 
 
@@ -32,28 +32,27 @@ begin
                 if rst = '1' then 
                     -- reset
                     stable <= '0';
-                    debounced <= '0';
                     count <= 0;
                     ignoring <= false;
 
-                elsif (ignoring) and (count = COUNT_LIMIT) 
+                elsif (ignoring) and (count = COUNT_LIMIT) then
                     -- end of debounce time
-                    stable <= input;
-                    debounced <= input;
                     ignoring <= false;
                     count <= 0;
+                    -- stable <= input; 
 
-                elsif (input != stable) and (not ignoring) 
+                elsif (input != stable) and (not ignoring) then
                     -- input has changed, time to start debouncing
                     ignoring <= true;
-                    debounced <= input;
                     stable <= input;
 
-                elsif (ignoring)
+                elsif (ignoring) then
                     -- not enough time has passed, increment count
                     count <= count + 1;
 
             end if;
     end process Debounce_Process;
+
+    debounced <= stable;
 
 end architecture debouncer_arch;
