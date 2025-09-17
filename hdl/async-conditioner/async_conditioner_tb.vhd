@@ -10,19 +10,7 @@ architecture testbench of async_conditioner_tb is
 
 constant CLK_FREQUENCY : positive := 50_000_000;
 constant DEBOUNCE_TIME : time := 500 ns;
-
-component async_conditioner is
-    generic (
-        CLK_FREQUENCY : positive;
-        DEBOUNCE_TIME : time
-    );
-    port (
-        clk : in std_logic;
-        rst : in std_logic;
-        async : in std_logic;
-        sync : out std_logic
-    );
-end component async_conditioner;
+constant CLK_PERIOD    : time := 1 sec / CLK_FREQUENCY;
 
 signal clk_tb : std_logic := '0';
 signal rst_tb : std_logic := '0';
@@ -31,10 +19,10 @@ signal sync_tb : std_logic := '0';
 
 begin
 
-dut : component async_conditioner
+dut : entity work.async_conditioner
     generic map (
-        CLK_FREQUENCY <= CLK_FREQUENCY,
-        DEBOUNCE_TIME <= DEBOUNCE_TIME
+        CLK_FREQUENCY => CLK_FREQUENCY,
+        DEBOUNCE_TIME => DEBOUNCE_TIME
     )
     port map (
         clk => clk_tb,
