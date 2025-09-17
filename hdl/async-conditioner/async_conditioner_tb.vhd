@@ -9,7 +9,7 @@ end entity async_conditioner_tb;
 architecture testbench of async_conditioner_tb is
 
 constant CLK_FREQUENCY : positive := 50_000_000;
-constant DEBOUNCE_TIME : time := 500 ns;
+constant DEBOUNCE_TIME : time := 100 ns;
 constant CLK_PERIOD    : time := 1 sec / CLK_FREQUENCY;
 
 signal clk_tb : std_logic := '0';
@@ -31,18 +31,22 @@ dut : entity work.async_conditioner
         sync => sync_tb
     );
 
-clk_tb <= not clk_tb after CLK_FREQUENCY * 2;
+clk_tb <= not clk_tb after CLK_PERIOD / 2;
 
 async_stim : process
 begin
     wait for 0.3 * CLK_PERIOD;
-    input_tb <= '1';
+    async_tb <= '1';
+    wait for 3.1 * CLK_PERIOD;
+    async_tb <= '0';
+    wait for 0.2 * CLK_PERIOD;
+    async_tb <= '1';
     wait for 0.3 * CLK_PERIOD;
-    input_tb <= '0';
-    wait for 0.15 * CLK_PERIOD;
-    input_tb <= '1';
-    wait for 0.15 * CLK_PERIOD;
-    input_tb <= '0';
+    async_tb <= '0';
+    wait for 0.1 * CLK_PERIOD;
+    async_tb <= '1';
+    wait for 0.1 * CLK_PERIOD;
+    async_tb <= '0';
 
     wait;
 end process async_stim;
@@ -54,15 +58,16 @@ begin
 
     wait until rising_edge(clk_tb);
     wait for 1 ns;
-
+    assert_eq('0', sync_tb, "ERROR: s/b off.");
     wait until rising_edge(clk_tb);
     wait for 1 ns;
-
+    assert_eq('0', sync_tb, "ERROR: s/b off.");
     wait until rising_edge(clk_tb);
     wait for 1 ns;
-
+    assert_eq('0', sync_tb, "ERROR: s/b off.");
     wait until rising_edge(clk_tb);
     wait for 1 ns;
+    assert_eq('1', sync_tb, "ERROR: should pulse");
 
     wait until rising_edge(clk_tb);
     wait for 1 ns;
