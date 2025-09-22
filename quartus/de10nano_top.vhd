@@ -101,8 +101,8 @@ push_button <= not push_button_n;
             rst            => push_button(0),
             push_button    => push_button(1),
             switches       => sw,
-            sw_led_control => false,
-            base_period    => "10000000", --1.0
+            sw_led_control => true,
+            base_period    => "01000000", -- 0.5
             led_reg        => led_reg,
             led            => led
         );

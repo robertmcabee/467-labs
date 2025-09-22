@@ -137,7 +137,7 @@ STATE_MEMORY : process (clk, rst)
         end if;
 end process STATE_MEMORY;
 
-NEXT_STATE_LOGIC : process (current_state, state_transition_pulse)
+NEXT_STATE_LOGIC : process (current_state, state_transition_pulse, switches, is_done)
     begin
         case (current_state) is
             when state_wait =>
@@ -199,7 +199,11 @@ NEXT_STATE_LOGIC : process (current_state, state_transition_pulse)
 end process NEXT_STATE_LOGIC;     
 
 OUTPUT_LOGIC : process (current_state)
-    begin
+begin
+    if sw_led_control = false then
+        led <= led_reg;
+    else
+        led(7) <= clk_base;
         case (current_state) is
             when state_wait =>
                 led(6 downto 0) <= switches & "000";
@@ -214,8 +218,9 @@ OUTPUT_LOGIC : process (current_state)
             when state_4 =>
                 led(6 downto 0) <= pattern_4;
         end case; 
+    end if ;
 end process OUTPUT_LOGIC;
 
-led(7) <= clk_base;
+
 
 end architecture led_patterns_arch;

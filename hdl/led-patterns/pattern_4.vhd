@@ -12,14 +12,18 @@ end entity led_pattern_4;
 
 architecture led_pattern_4_arch of led_pattern_4 is
 
-signal led_state : unsigned(6 downto 0) := "1111100";
+signal led_state : unsigned(6 downto 0) := "1111111";
 
 begin
 
 next_pattern : process( clk )
 begin
     if rising_edge(clk) then
-        led_state <= rotate_right(led_state, 1);
+        if led_state = "1111111" then
+            led_state <= "0000000";
+        else
+            led_state <= "1111111";
+        end if ;
     end if ;
 end process next_pattern; 
 
