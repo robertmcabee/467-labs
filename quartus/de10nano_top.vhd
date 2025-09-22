@@ -80,8 +80,31 @@ end entity de10nano_top;
 
 architecture de10nano_arch of de10nano_top is
 
+signal push_button : std_logic_vector(1 downto 0);
+signal led_reg : std_logic_vector(7 downto 0) := "00000000";
+
 begin
 
-  led(3 downto 0) <= sw(3 downto 0);
+push_button <= not push_button_n;
+
+    led_patterns_component : entity work.led_patterns
+        port map (
+            -- clk            : in std_logic; --50MHz FPGA clock
+            -- rst            : in std_logic; --Active-high system reset
+            -- push_button    : in std_logic; --Push button signal used to trigger state changes
+            -- switches       : in std_logic_vector(3 downto 0); --used to select an LED pattern
+            -- sw_led_control : in boolean; --will be used in the future
+            -- base_period    : in unsigned(7 downto 0); --u8.7 number that sets the base transition period for the LED patterns
+            -- led_reg        : in std_logic_vector(7 downto 0); --Register that gets displayed on the LEDs when sw_led_control is true
+            -- led            : out std_logic_vector(7 downto 0) --Output signal to drive to the DE10-Nano’s LED array
+            clk            => fpga_clk1_50,
+            rst            => push_button(0),
+            push_button    => push_button(1),
+            switches       => sw,
+            sw_led_control => false,
+            base_period    => "10000000", --1.0
+            led_reg        => led_reg,
+            led            => led
+        );
   
 end architecture de10nano_arch;
