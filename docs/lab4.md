@@ -12,7 +12,7 @@ show the LED patterns output by the LED pattern state machine.
 
 #### State Machine
 
-**Requirement 1**: led[7] always blinks at 1×`base_period` seconds regardless of what the state machine is doing. This will allow you to verify that your base period is set correctly.
+**Requirement 1**: `led[7]` always blinks at 1×`base_period` seconds regardless of what the state machine is doing. This will allow you to verify that your base period is set correctly.
 
 **Requirement 2**: The state machine needs to have states for the 5 LED patterns described below. When the state machine is in the noted state, you need to implement the described LED pattern. Note that these run at different rates.
 Pattern 0: `led[6:0]` show one lit LED shifting right at 1/2 ∗ `base_period` seconds (circular right shifting). This is the default reset/power-up state.
@@ -91,5 +91,28 @@ Aync conditioner: see [hw8.md](./hw8.md)
 
 ---
 
-[led_patterns.vhd](../hdl/led-patterns/led_patterns.vhd) handles the state transitions and I/O. The state machine passes a pattern through to `led[6:0]` and uses a [timed counter](../hdl/timed-counter/timed_counter.vhd) to wait for one second.
+[led_patterns.vhd](../hdl/led-patterns/led_patterns.vhd) handles the state transitions and I/O. It also intstatiates and coordinates signals accross the subcomponents. The state machine passes a pattern through to `led[6:0]` and uses a [timed counter](../hdl/timed-counter/timed_counter.vhd) to wait for one second.
 
+---
+
+## Implementation Details
+
+My pattern blinks on and off every blinks on and off every 4 * `base_period` seconds.
+
+
+```vhdl
+signal led_state : unsigned(6 downto 0) := "1111111";
+
+begin
+
+next_pattern : process( clk )
+begin
+    if rising_edge(clk) then
+        if led_state = "1111111" then
+            led_state <= "0000000";
+        else
+            led_state <= "1111111";
+        end if ;
+    end if ;
+end process next_pattern; 
+```
