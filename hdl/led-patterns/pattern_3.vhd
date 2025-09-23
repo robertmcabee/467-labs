@@ -1,0 +1,28 @@
+library ieee;
+use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
+
+entity led_pattern_3 is
+    port (
+        clk : in std_logic;
+        led : out std_logic_vector(6 downto 0)
+    );
+end entity led_pattern_3;
+
+
+architecture led_pattern_3_arch of led_pattern_3 is
+
+signal led_state : unsigned(6 downto 0) := "0000000";
+
+begin
+
+next_pattern : process( clk )
+begin
+    if rising_edge(clk) then
+        led_state <= led_state - 1;
+    end if ;
+end process next_pattern; 
+
+led <= std_logic_vector(led_state);
+
+end architecture led_pattern_3_arch;

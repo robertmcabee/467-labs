@@ -105,7 +105,7 @@ vsim.wlf
 *.cr.mti
 work/
 transcript
-
+*.mpf
 
 # Vim swap files
 *.swp
