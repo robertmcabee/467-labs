@@ -62,7 +62,7 @@ end clock_generator;
 
 [clock_generator_tb.vhd](../hdl/clock-generator/clock_generator_tb.vhd)
 
-![waveform](./assets/lab_4_1.png)
+![waveform](./assets/lab_4_0.png)
 
 Here we see it run with a `base_period` of 0b00000001. The expected time for `clk_0` to transition is 976,562.5 ms (2^-7 * 1 second * 1/8). This should occur every 48828.125 cycles with a 50MHz clock.
 
@@ -84,6 +84,18 @@ end process next_pattern;
 
 led <= std_logic_vector(led_state);
 ```
+
+These are all tested by [pattern_tb.vhd](../hdl/led-patterns/pattern_tb.vhd)
+
+![waveform](./assets/lab_4_1.png)
+
+![waveform](./assets/lab_4_2.png)
+
+![waveform](./assets/lab_4_3.png)
+
+![waveform](./assets/lab_4_4.png)
+
+![waveform](./assets/lab_4_5.png)
 
 ---
 
