@@ -10,7 +10,7 @@ entity led_patterns is
         rst            : in std_logic; --Active-high system reset
         push_button    : in std_logic; --Push button signal used to trigger state changes
         switches       : in std_logic_vector(3 downto 0); --used to select an LED pattern
-        sw_led_control : in boolean; --will be used in the future
+        sw_led_control : in boolean; --whether or not led_reg is displayed on led
         base_period    : in unsigned(7 downto 0); --u8.7 number that sets the base transition period for the LED patterns
         led_reg        : in std_logic_vector(7 downto 0); --Register that gets displayed on the LEDs when sw_led_control is true
         led            : out std_logic_vector(7 downto 0) --Output signal to drive to the DE10-Nano’s LED array
@@ -26,7 +26,7 @@ signal clk_double    : std_logic;
 signal clk_base      : std_logic;
 signal clk_half      : std_logic;
 signal clk_quarter   : std_logic;
-signal clk_eigth     : std_logic;
+signal clk_eighth     : std_logic;
 
 signal pattern_0 : std_logic_vector(6 downto 0);
 signal pattern_1 : std_logic_vector(6 downto 0);
@@ -65,7 +65,7 @@ Pattern_2_Entity : entity work.led_pattern_2
 
 Pattern_3_Entity : entity work.led_pattern_3
     port map (
-        clk => clk_eigth,
+        clk => clk_eighth,
         led => pattern_3
     );
 
@@ -102,7 +102,7 @@ Clock_Generator : entity work.clock_generator
     port map (
         clk => clk,
         base_period => base_period,
-        clk_0 => clk_eigth,
+        clk_0 => clk_eighth,
         clk_1 => clk_quarter,
         clk_2 => clk_half,
         clk_3 => clk_base,
@@ -200,7 +200,7 @@ end process NEXT_STATE_LOGIC;
 
 OUTPUT_LOGIC : process (current_state)
 begin
-    if sw_led_control = false then
+    if sw_led_control = true then
         led <= led_reg;
     else
         led(7) <= clk_base;
