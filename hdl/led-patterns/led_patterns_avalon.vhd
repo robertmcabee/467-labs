@@ -60,7 +60,7 @@ begin
 
     avalon_register_write : process(clk, rst)
     begin
-        if rst = '1' then
+        if rst = '0' then
             sw_led_control <= true;
             base_period <= "01000000";
             led_reg <= "11011011";
