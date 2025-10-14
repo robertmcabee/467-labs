@@ -2,7 +2,7 @@
 
 ## Overview
 
-For this lab, I added a JTAG to Avalon Master Bridge component to my LED Patterns project. This enables register access via System Console and devmen.c (via ssh).
+For this lab, I added a JTAG to Avalon Master Bridge component to my LED Patterns project. This enables register access via System Console and devmem.c (via ssh).
 
 ## Questions 
 
@@ -16,7 +16,7 @@ For this lab, I added a JTAG to Avalon Master Bridge component to my LED Pattern
 
 3. In your own words, summarize the devmem.c program given in this lab.
 
-This program allows reading and writing to the FPGA's memory. It uses `nmap` to access physical memory. It also has logic to align operations to the start of the memory page.
+This program allows reading and writing to the FPGA's memory. It uses `mmap` to access physical memory. It also has logic to align operations to the start of the memory page.
 
 4. What was the most confusing part of devmem.c?
 
