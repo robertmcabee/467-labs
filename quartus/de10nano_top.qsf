@@ -880,20 +880,7 @@ set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_s
 set_instance_assignment -name GLOBAL_SIGNAL OFF -to u0|hps_0|hps_io|border|hps_sdram_inst|p0|umemphy|uread_datapath|reset_n_fifo_wraddress[3]
 set_instance_assignment -name ENABLE_BENEFICIAL_SKEW_OPTIMIZATION_FOR_NON_GLOBAL_CLOCKS ON -to u0|hps_0|hps_io|border|hps_sdram_inst
 set_instance_assignment -name PLL_COMPENSATION_MODE DIRECT -to u0|hps_0|hps_io|border|hps_sdram_inst|pll0|fbout
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/led_patterns_avalon.vhd"
 set_global_assignment -name QIP_FILE soc_system/synthesis/soc_system.qip
-set_global_assignment -name VHDL_FILE "../hdl/timed-counter/timed_counter.vhd"
-set_global_assignment -name VHDL_FILE ../hdl/synchronizer/sim/synchronizer.vhd
-set_global_assignment -name VHDL_FILE "../hdl/one-pulse/one_pulse.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/pattern_4.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/pattern_3.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/pattern_2.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/pattern_1.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/pattern_0.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/led-patterns/led_patterns.vhd"
-set_global_assignment -name VHDL_FILE ../hdl/debouncer/debouncer.vhd
-set_global_assignment -name VHDL_FILE "../hdl/clock-generator/clock_generator.vhd"
-set_global_assignment -name VHDL_FILE "../hdl/async-conditioner/async_conditioner.vhd"
 set_global_assignment -name VHDL_FILE de10nano_top.vhd
 set_global_assignment -name SDC_FILE de10nano.sdc
 set_global_assignment -name SLD_FILE db/stp1_auto_stripped.stp
