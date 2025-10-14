@@ -1,4 +1,4 @@
-# Lab 6: Platform Designer
+# Lab 7: System Console and devmem
 
 ## Overview
 
