@@ -18,7 +18,7 @@ static void print_help(const char *program_name)
     printf("\n");
     printf("Options:\n");
     printf("  -h           Show this help message and exit\n");
-    printf("  -v           Verbose output\n");
+    printf("  -v           Use verbose output\n");
     printf("  -f FILE      Reads patterns from FILE\n");
     printf("  -p PATTERN   Display pattern in the format <value>,<time> (e.g.: 0xff,500)\n");
     printf("               Multiple -p options can be given in order\n");
@@ -35,6 +35,25 @@ static void cleanup_and_exit(int code, char **patterns, size_t pattern_count)
     exit(code);
 }
 
+static int get_ms(const char *pattern) //takes a string like "0x33,500" and returns 500
+{
+
+    char *copy = strdup(pattern);
+    char *token = strtok(copy, ","); //skip first element
+    token = strtok(NULL, ","); // get second element
+    int result = atoi(token);
+    free(copy);
+    return result;
+}
+
+static char* get_hex(const char *pattern) //takes a string like "0x33,500" and returns "0x33"
+{
+    char *copy = strdup(pattern);
+    char *token = strtok(copy, ",");
+    char *result = strdup(token);
+    free(copy);
+    return result;
+}
 
 int main(int argc, char *argv[])
 {
@@ -135,10 +154,21 @@ int main(int argc, char *argv[])
         printf("Using pattern: %s\n", patterns[0]);
     }
 
+    int index = 0;
     while (keep_running) //main loop
     {
-        printf("%s\n", patterns[0]);
-        sleep(1);
+        char *hex_str = get_hex(patterns[index]);
+        printf("%s\n", hex_str); //TODO: output to led
+        if (index == pattern_count - 1)
+        {
+            index = 0;
+        }
+        else
+        {
+            index++;
+        }
+        int wait_time_ms = get_ms(patterns[index]);
+        usleep(wait_time_ms * 1000); //usleep takes microseconds
     }
 
     puts("Stopped by signal SIGINT");
