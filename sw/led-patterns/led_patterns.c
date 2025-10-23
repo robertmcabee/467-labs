@@ -55,6 +55,34 @@ static char* get_hex(const char *pattern) //takes a string like "0x33,500" and r
     return result;
 }
 
+static void append_pattern(char ***patterns,
+                           size_t *pattern_count,
+                           size_t *pattern_capacity,
+                           const char *pattern_to_add)
+{
+    // Resize if full
+    if (*pattern_count >= *pattern_capacity)
+    {
+        *pattern_capacity *= 2;
+        char **tmp = realloc(*patterns, *pattern_capacity * sizeof(char *));
+        if (!tmp)
+        {
+            perror("failed to realloc");
+            cleanup_and_exit(EXIT_FAILURE, *patterns, *pattern_count);
+        }
+        *patterns = tmp;
+    }
+    // Add new string
+    (*patterns)[*pattern_count] = strdup(pattern_to_add);
+    if (!(*patterns)[*pattern_count])
+    {
+        perror("failed to strdup");
+        cleanup_and_exit(EXIT_FAILURE, *patterns, *pattern_count);
+    }
+
+    (*pattern_count)++;
+}
+
 int main(int argc, char *argv[])
 {
 
@@ -69,7 +97,8 @@ int main(int argc, char *argv[])
     size_t pattern_count = 0;
     size_t pattern_capacity = 4;
     char **patterns = malloc(pattern_capacity * sizeof(char *));
-    if (!patterns) {
+    if (!patterns)
+    {
         perror("failed to malloc");
         return EXIT_FAILURE;
     }
@@ -88,6 +117,7 @@ int main(int argc, char *argv[])
 
             case 'f':
                 flag_file = 1;
+                filename = optarg;
 
                 if (flag_pattern)
                 {
@@ -95,13 +125,16 @@ int main(int argc, char *argv[])
                     print_help(argv[0]);
                     cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
                 }
-
-                //TODO: replace this
-                filename = optarg;
-                patterns[pattern_count++] = strdup(optarg);
-                if (!patterns[pattern_count - 1]) {
-                    perror("failed to strdup");
-                    cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
+                FILE *fptr;
+                fptr = fopen(filename, "r");
+                if (!fptr)
+                {
+                    perror("failed to open file");
+                }
+                char buffer[64];
+                while (fgets(buffer, sizeof(buffer), fptr)) //read file
+                {
+                    append_pattern(&patterns, &pattern_count, &pattern_capacity, buffer);
                 }
                 break;
 
@@ -114,22 +147,8 @@ int main(int argc, char *argv[])
                     print_help(argv[0]);
                     cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
                 }
-
-                if (pattern_count >= pattern_capacity) {
-                    pattern_capacity *= 2;
-                    char **tmp = realloc(patterns, pattern_capacity * sizeof(char *));
-                    if (!tmp) {
-                        perror("failed to realloc");
-                        cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
-                    }
-                    patterns = tmp;
-                    free(tmp);
-                }
-                patterns[pattern_count++] = strdup(optarg);
-                if (!patterns[pattern_count - 1]) {
-                    perror("failed to strdup");
-                    cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
-                }
+                char *pattern = strdup(optarg);
+                append_pattern(&patterns, &pattern_count, &pattern_capacity, pattern);
                 break;
 
             default:
@@ -138,7 +157,8 @@ int main(int argc, char *argv[])
         }
     }
 
-    if (!flag_file && !flag_pattern) {
+    if (!flag_file && !flag_pattern)
+    {
         puts("a (p)attern or a (f)ilename is required");
         print_help(argv[0]);
         cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
@@ -150,9 +170,8 @@ int main(int argc, char *argv[])
     if (flag_file)
         printf("Using file: %s\n", filename);
 
-    if (flag_pattern) {
+    if (flag_pattern)
         printf("Using pattern: %s\n", patterns[0]);
-    }
 
     int index = 0;
     while (keep_running) //main loop
