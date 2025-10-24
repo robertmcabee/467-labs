@@ -1,6 +1,11 @@
-#include <signal.h>
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <stdbool.h>
+#include <sys/mman.h> // for mmap
+#include <fcntl.h> // for file open flags
+#include <unistd.h> // for getting the page size
+#include <signal.h> // for handling ^C
 #include <unistd.h>
 #include <string.h>
 #include <time.h>
@@ -13,6 +18,7 @@ static void sig_handler(int _)
     keep_running = 0;
 }
 
+//print the help message
 static void print_help(const char *program_name)
 {
     printf("Usage: %s [-h] [-v] [-f FILE] [-p PATTERN]...\n", program_name);
@@ -25,20 +31,51 @@ static void print_help(const char *program_name)
     printf("               Multiple -p options can be given in order\n");
 }
 
+//uses devmem to write a hex str like "0xff" to 0xff200008
+static int write_to_leds(char *val, uint32_t addr)
+{
+    const size_t PAGE_SIZE = sysconf(_SC_PAGE_SIZE);
+    const uint32_t ADDRESS = addr;
+
+    int fd = open("/dev/mem", O_RDWR | O_SYNC);
+    if (fd == -1)
+    {
+        fprintf(stderr, "failed to open /dev/mem.\n");
+        return 1;
+    }
+    uint32_t page_aligned_addr = ADDRESS & ~(PAGE_SIZE - 1);
+    uint32_t *page_virtual_addr = (uint32_t *)mmap(NULL, PAGE_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, page_aligned_addr);
+    if (page_virtual_addr == MAP_FAILED)
+    {
+        fprintf(stderr, "failed to map memory.\n");
+        return 1;
+    }
+    uint32_t offset_in_page = ADDRESS & (PAGE_SIZE - 1);
+    volatile uint32_t *target_virtual_addr = page_virtual_addr + offset_in_page/sizeof(uint32_t*);
+    const uint32_t VALUE = strtoul(val, NULL, 0);
+    *target_virtual_addr = VALUE;
+    return 0;
+}
+
+
+//frees the patterns array and resets the leds
 static void cleanup_and_exit(int code, char **patterns, size_t pattern_count)
 {
     for (size_t i = 0; i < pattern_count; ++i)
         free(patterns[i]);
     free(patterns);
 
-    // TODO: reset LEDs
+    if (write_to_leds("0x00", 0xff200000)) //set sw_led_control to 0
+    {
+        perror("failed to reset LEDs");
+    }
 
     exit(code);
 }
 
-static int get_ms(const char *pattern) //takes a string like "0x33,500" and returns 500
+//takes a string like "0x33,500" and returns 500
+static int get_ms(const char *pattern)
 {
-
     char *copy = strdup(pattern);
     char *token = strtok(copy, ","); //skip first element
     token = strtok(NULL, ","); // get second element
@@ -47,7 +84,8 @@ static int get_ms(const char *pattern) //takes a string like "0x33,500" and retu
     return result;
 }
 
-static char* get_hex(const char *pattern) //takes a string like "0x33,500" and returns "0x33"
+//takes a string like "0x33,500" and returns "0x33"
+static char* get_hex(const char *pattern)
 {
     char *copy = strdup(pattern);
     char *token = strtok(copy, ",");
@@ -56,7 +94,8 @@ static char* get_hex(const char *pattern) //takes a string like "0x33,500" and r
     return result;
 }
 
-static void print_verbose(char *hex_str, int time)
+//prints the hex value as binary along with the time
+static void print_verbose(char *hex_str, int time) 
 {
     char binary_str[9] = {0};
     unsigned int value = 0;
@@ -67,13 +106,13 @@ static void print_verbose(char *hex_str, int time)
     printf("LED pattern = %s Display time = %d msec\n", binary_str, time);
 }
 
+//appends a pattern string to the pattern array, resizing if needed
 static void append_pattern(char ***patterns,
                            size_t *pattern_count,
                            size_t *pattern_capacity,
                            const char *pattern_to_add)
 {
-    // Resize if full
-    if (*pattern_count >= *pattern_capacity)
+    if (*pattern_count >= *pattern_capacity) //resize if full
     {
         *pattern_capacity *= 2;
         char **tmp = realloc(*patterns, *pattern_capacity * sizeof(char *));
@@ -84,8 +123,8 @@ static void append_pattern(char ***patterns,
         }
         *patterns = tmp;
     }
-    // Add new string
-    (*patterns)[*pattern_count] = strdup(pattern_to_add);
+
+    (*patterns)[*pattern_count] = strdup(pattern_to_add);//add new string
     if (!(*patterns)[*pattern_count])
     {
         perror("failed to strdup");
@@ -94,6 +133,7 @@ static void append_pattern(char ***patterns,
 
     (*pattern_count)++;
 }
+
 
 int main(int argc, char *argv[])
 {
@@ -137,14 +177,16 @@ int main(int argc, char *argv[])
                     print_help(argv[0]);
                     cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
                 }
-                FILE *fptr;
+
+                FILE *fptr;//read file
                 fptr = fopen(filename, "r");
                 if (!fptr)
                 {
                     perror("failed to open file");
+                    cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
                 }
                 char buffer[64];
-                while (fgets(buffer, sizeof(buffer), fptr)) //read file
+                while (fgets(buffer, sizeof(buffer), fptr))
                 {
                     append_pattern(&patterns, &pattern_count, &pattern_capacity, buffer);
                 }
@@ -176,20 +218,28 @@ int main(int argc, char *argv[])
         cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
     }
 
-    if (flag_verbose)
-        printf("Verbose mode enabled\n");
-
-    if (flag_file)
-        printf("Using file: %s\n", filename);
-
-    if (flag_pattern)
-        printf("Using pattern: %s\n", patterns[0]);
+    if (write_to_leds("0x01", 0xff200000))
+    {
+        perror("failed to toggle_sw_led_control");
+        cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
+    };
 
     int index = 0;
     while (keep_running) //main loop
     {
         char *hex_str = get_hex(patterns[index]);
-        //TODO: output to led
+
+        int wait_time_ms = get_ms(patterns[index]);
+        if (flag_verbose)
+        {
+            print_verbose(hex_str, wait_time_ms);
+        }
+        if (write_to_leds(hex_str, 0xff200008))
+        {
+            perror("failed to write pattern");
+            cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
+        };
+
         if (index == pattern_count - 1)
         {
             index = 0;
@@ -197,11 +247,6 @@ int main(int argc, char *argv[])
         else
         {
             index++;
-        }
-        int wait_time_ms = get_ms(patterns[index]);
-        if (flag_verbose)
-        {
-            print_verbose(hex_str, wait_time_ms);
         }
         usleep(wait_time_ms * 1000); //usleep takes microseconds
     }
