@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <string.h>
+#include <time.h>
 
 static volatile sig_atomic_t keep_running = 1;
 
@@ -53,6 +54,17 @@ static char* get_hex(const char *pattern) //takes a string like "0x33,500" and r
     char *result = strdup(token);
     free(copy);
     return result;
+}
+
+static void print_verbose(char *hex_str, int time)
+{
+    char binary_str[9] = {0};
+    unsigned int value = 0;
+    sscanf(hex_str, "%x", &value);
+    for (int i = 7; i >= 0; i--) {
+        binary_str[7 - i] = (value & (1 << i)) ? '1' : '0';
+    }
+    printf("LED pattern = %s Display time = %d msec\n", binary_str, time);
 }
 
 static void append_pattern(char ***patterns,
@@ -177,7 +189,7 @@ int main(int argc, char *argv[])
     while (keep_running) //main loop
     {
         char *hex_str = get_hex(patterns[index]);
-        printf("%s\n", hex_str); //TODO: output to led
+        //TODO: output to led
         if (index == pattern_count - 1)
         {
             index = 0;
@@ -187,6 +199,10 @@ int main(int argc, char *argv[])
             index++;
         }
         int wait_time_ms = get_ms(patterns[index]);
+        if (flag_verbose)
+        {
+            print_verbose(hex_str, wait_time_ms);
+        }
         usleep(wait_time_ms * 1000); //usleep takes microseconds
     }
 
