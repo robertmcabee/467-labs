@@ -3,9 +3,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <sys/mman.h> // for mmap
-#include <fcntl.h> // for file open flags
-#include <unistd.h> // for getting the page size
-#include <signal.h> // for handling ^C
+#include <fcntl.h>    // for file open flags
+#include <unistd.h>   // for getting the page size
+#include <signal.h>   // for handling ^C
 #include <unistd.h>
 #include <string.h>
 #include <time.h>
@@ -31,7 +31,7 @@ static void print_help(const char *program_name)
     printf("               Multiple -p options can be given in order\n");
 }
 
-//uses devmem to write a hex str like "0xff" to 0xff200008
+//uses devmem to write a hex str like "0xff" to an address
 static int write_to_leds(char *val, uint32_t addr)
 {
     const size_t PAGE_SIZE = sysconf(_SC_PAGE_SIZE);
@@ -56,7 +56,6 @@ static int write_to_leds(char *val, uint32_t addr)
     *target_virtual_addr = VALUE;
     return 0;
 }
-
 
 //frees the patterns array and resets the leds
 static void cleanup_and_exit(int code, char **patterns, size_t pattern_count)
