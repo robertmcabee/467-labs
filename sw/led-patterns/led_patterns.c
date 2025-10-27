@@ -6,7 +6,6 @@
 #include <fcntl.h>    // for file open flags
 #include <unistd.h>   // for getting the page size
 #include <signal.h>   // for handling ^C
-#include <unistd.h>
 #include <string.h>
 #include <time.h>
 
@@ -238,7 +237,7 @@ int main(int argc, char *argv[])
             perror("failed to write pattern");
             cleanup_and_exit(EXIT_FAILURE, patterns, pattern_count);
         };
-
+        free(hex_str);
         if (index == pattern_count - 1)
         {
             index = 0;
