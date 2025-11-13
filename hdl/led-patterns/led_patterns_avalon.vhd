@@ -21,7 +21,7 @@ end led_patterns_avalon ;
 
 architecture arch of led_patterns_avalon is
 
-signal sw_led_control : boolean := true;
+signal sw_led_control : boolean := false;
 signal base_period : unsigned(7 downto 0) := "01000000";
 signal led_reg : std_logic_vector(7 downto 0) := "11011011";
 
