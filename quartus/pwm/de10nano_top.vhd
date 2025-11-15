@@ -263,9 +263,9 @@ architecture de10nano_arch of de10nano_top is
       memory_mem_dm                   : out   std_logic_vector(3 downto 0);
       memory_oct_rzqin                : in    std_logic;
 
-      led_patterns_push_button        : in    std_logic;
-      led_patterns_switches           : in    std_logic_vector(3 downto 0);
-      led_patterns_leds               : out   std_logic_vector(7 downto 0);
+      pwm_controller_r_output         : out   std_logic;                                        -- r_output
+      pwm_controller_g_output         : out   std_logic;                                        -- g_output
+      pwm_controller_b_output         : out   std_logic;                                        -- b_output
 
       clk_clk                         : in    std_logic;
       reset_reset_n                   : in    std_logic
@@ -277,7 +277,7 @@ signal out_r : std_logic := '0';
 signal out_g : std_logic := '1';
 signal out_b : std_logic := '1';
 
-beginxw
+begin
 
   u0 : component soc_system
     port map (
@@ -361,9 +361,9 @@ beginxw
       memory_mem_dm      => hps_ddr3_dm,
       memory_oct_rzqin   => hps_ddr3_rzq,
 
-      pwm_r_output  => out_r,
-      pwm_g_output  => out_g,
-      pwm_b_output  => out_b,
+      pwm_controller_r_output  => out_r,
+      pwm_controller_g_output  => out_g,
+      pwm_controller_b_output  => out_b,
 
       clk_clk       => fpga_clk1_50,
       reset_reset_n => push_button_n(0)

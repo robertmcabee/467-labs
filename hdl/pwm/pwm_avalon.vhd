@@ -5,7 +5,7 @@ use ieee.numeric_std.all;
 entity pwm_avalon is
   port (
     clk : in std_logic;
-    rst : in std_logic; --this is actually rst_n
+    rst : in std_logic;
 
     avs_read      : in std_logic;
     avs_write     : in std_logic;
@@ -13,10 +13,9 @@ entity pwm_avalon is
     avs_readdata  : out std_logic_vector(31 downto 0);
     avs_writedata : in std_logic_vector(31 downto 0);
 
-    push_button   : in std_logic; --this is actually push_button_n
-    r_output      : out std_logic_vector(12 downto 0);
-    g_output      : out std_logic_vector(12 downto 0);
-    b_output      : out std_logic_vector(12 downto 0)
+    r_output      : out std_logic;
+    g_output      : out std_logic;
+    b_output      : out std_logic
   ) ;
 end pwm_avalon;
 
@@ -32,27 +31,27 @@ begin
     r_pwm_component : entity work.pwm_controller
         port map (
             clk        => clk,
-            rst        => not rst,
-            period     => pwm_period
-            duty_cycle => r_duty_cycle
+            rst        => rst,
+            period     => unsigned(pwm_period),
+            duty_cycle => unsigned(r_duty_cycle),
             output     => r_output
         );
 
     g_pwm_component : entity work.pwm_controller
         port map (
             clk        => clk,
-            rst        => not rst,
-            period     => pwm_period
-            duty_cycle => g_duty_cycle
+            rst        => rst,
+            period     => unsigned(pwm_period),
+            duty_cycle => unsigned(g_duty_cycle),
             output     => g_output
         );
 
     b_pwm_component : entity work.pwm_controller
         port map (
             clk        => clk,
-            rst        => not rst,
-            period     => pwm_period
-            duty_cycle => b_duty_cycle
+            rst        => rst,
+            period     => unsigned(pwm_period),
+            duty_cycle => unsigned(b_duty_cycle),
             output     => b_output
         );
 
@@ -71,11 +70,11 @@ begin
 
     avalon_register_write : process(clk, rst)
     begin
-        if rst = '0' then
-            r_duty_cycle => "0100000000000"; -- 50%
-            g_duty_cycle => "0100000000000"; -- 50%
-            b_duty_cycle => "0100000000000"; -- 50%
-            pwm_period   => "0000000001000000000000000"; -- 0.0625ms
+        if rst = '1' then
+            r_duty_cycle <= "0100000000000"; -- 50%
+            g_duty_cycle <= "0100000000000"; -- 50%
+            b_duty_cycle <= "0100000000000"; -- 50%
+            pwm_period   <= "0000000001000000000000000"; -- 0.0625ms
         elsif rising_edge(clk) and avs_write = '1' then
             case avs_address is
                 when "00" => r_duty_cycle <= avs_writedata(12 downto 0);
