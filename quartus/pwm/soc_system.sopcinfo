@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <EnsembleReport name="soc_system" kind="soc_system" version="1.0" fabric="QSYS">
  <!-- Format version 24.1 1077 (Future versions may contain additional information.) -->
- <!-- 2025.10.13.17:26:17 -->
+ <!-- 2025.11.14.21:53:19 -->
  <!-- A collection of modules and connections -->
  <parameter name="AUTO_GENERATION_ID">
   <type>java.lang.Integer</type>
-  <value>1760397946</value>
+  <value>1763182368</value>
   <derived>false</derived>
   <enabled>true</enabled>
   <visible>false</visible>
@@ -332,15 +332,15 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <clockDomainMember>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>clk</slaveName>
-    <name>led_patterns_0.clk</name>
-   </clockDomainMember>
-   <clockDomainMember>
-    <isBridge>false</isBridge>
     <moduleName>jtag_mm1</moduleName>
     <slaveName>clk</slaveName>
     <name>jtag_mm1.clk</name>
+   </clockDomainMember>
+   <clockDomainMember>
+    <isBridge>false</isBridge>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>clk</slaveName>
+    <name>pwm_avalon_0.clk</name>
    </clockDomainMember>
    <clockDomainMember>
     <isBridge>false</isBridge>
@@ -15997,9 +15997,9 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>s1</slaveName>
-    <name>led_patterns_0.s1</name>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>avalon_slave_0</slaveName>
+    <name>pwm_avalon_0.avalon_slave_0</name>
     <baseAddress>0</baseAddress>
     <span>16</span>
    </memoryBlock>
@@ -41827,9 +41827,9 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>s1</slaveName>
-    <name>led_patterns_0.s1</name>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>avalon_slave_0</slaveName>
+    <name>pwm_avalon_0.avalon_slave_0</name>
     <baseAddress>0</baseAddress>
     <span>16</span>
    </memoryBlock>
@@ -42942,9 +42942,9 @@ parameters are a RESULT of the module parameters. -->
    </memoryBlock>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>s1</slaveName>
-    <name>led_patterns_0.s1</name>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>avalon_slave_0</slaveName>
+    <name>pwm_avalon_0.avalon_slave_0</name>
     <baseAddress>4280287232</baseAddress>
     <span>16</span>
    </memoryBlock>
@@ -43761,9 +43761,9 @@ parameters are a RESULT of the module parameters. -->
    </memoryBlock>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>s1</slaveName>
-    <name>led_patterns_0.s1</name>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>avalon_slave_0</slaveName>
+    <name>pwm_avalon_0.avalon_slave_0</name>
     <baseAddress>4280287232</baseAddress>
     <span>16</span>
    </memoryBlock>
@@ -71837,9 +71837,9 @@ parameters are a RESULT of the module parameters. -->
    </port>
    <memoryBlock>
     <isBridge>false</isBridge>
-    <moduleName>led_patterns_0</moduleName>
-    <slaveName>s1</slaveName>
-    <name>led_patterns_0.s1</name>
+    <moduleName>pwm_avalon_0</moduleName>
+    <slaveName>avalon_slave_0</slaveName>
+    <name>pwm_avalon_0.avalon_slave_0</name>
     <baseAddress>0</baseAddress>
     <span>16</span>
    </memoryBlock>
@@ -71907,10 +71907,10 @@ parameters are a RESULT of the module parameters. -->
   </interface>
  </module>
  <module
-   name="led_patterns_0"
-   kind="led_patterns"
+   name="pwm_avalon_0"
+   kind="pwm_avalon"
    version="1.0"
-   path="led_patterns_0">
+   path="pwm_avalon_0">
   <!-- Describes a single module. Module parameters are
 the requested settings for a module instance. -->
   <parameter name="deviceFamily">
@@ -71929,154 +71929,7 @@ the requested settings for a module instance. -->
    <visible>true</visible>
    <valid>true</valid>
   </parameter>
-  <interface name="export" kind="conduit_end" version="24.1">
-   <!-- The connection points exposed by a module instance for the
-particular module parameters. Connection points and their
-parameters are a RESULT of the module parameters. -->
-   <parameter name="associatedClock">
-    <type>java.lang.String</type>
-    <value>clk</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="associatedReset">
-    <type>java.lang.String</type>
-    <value>reset</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="deviceFamily">
-    <type>java.lang.String</type>
-    <value>UNKNOWN</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="generateLegacySim">
-    <type>boolean</type>
-    <value>false</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <type>conduit</type>
-   <isStart>false</isStart>
-   <port>
-    <name>push_button</name>
-    <direction>Input</direction>
-    <width>1</width>
-    <role>push_button</role>
-   </port>
-   <port>
-    <name>switches</name>
-    <direction>Input</direction>
-    <width>4</width>
-    <role>switches</role>
-   </port>
-   <port>
-    <name>led</name>
-    <direction>Output</direction>
-    <width>8</width>
-    <role>leds</role>
-   </port>
-  </interface>
-  <interface name="reset" kind="reset_sink" version="24.1">
-   <!-- The connection points exposed by a module instance for the
-particular module parameters. Connection points and their
-parameters are a RESULT of the module parameters. -->
-   <parameter name="associatedClock">
-    <type>java.lang.String</type>
-    <value>clk</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="synchronousEdges">
-    <type>com.altera.sopcmodel.reset.Reset$Edges</type>
-    <value>DEASSERT</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="deviceFamily">
-    <type>java.lang.String</type>
-    <value>UNKNOWN</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="generateLegacySim">
-    <type>boolean</type>
-    <value>false</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <type>reset</type>
-   <isStart>false</isStart>
-   <port>
-    <name>rst</name>
-    <direction>Input</direction>
-    <width>1</width>
-    <role>reset_n</role>
-   </port>
-  </interface>
-  <interface name="clk" kind="clock_sink" version="24.1">
-   <!-- The connection points exposed by a module instance for the
-particular module parameters. Connection points and their
-parameters are a RESULT of the module parameters. -->
-   <parameter name="externallyDriven">
-    <type>boolean</type>
-    <value>false</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>false</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="ptfSchematicName">
-    <type>java.lang.String</type>
-    <value></value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>false</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="deviceFamily">
-    <type>java.lang.String</type>
-    <value>UNKNOWN</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <parameter name="generateLegacySim">
-    <type>boolean</type>
-    <value>false</value>
-    <derived>false</derived>
-    <enabled>true</enabled>
-    <visible>true</visible>
-    <valid>true</valid>
-   </parameter>
-   <type>clock</type>
-   <isStart>false</isStart>
-   <port>
-    <name>clk</name>
-    <direction>Input</direction>
-    <width>1</width>
-    <role>clk</role>
-   </port>
-  </interface>
-  <interface name="s1" kind="avalon_slave" version="24.1">
+  <interface name="avalon_slave_0" kind="avalon_slave" version="24.1">
    <!-- The connection points exposed by a module instance for the
 particular module parameters. Connection points and their
 parameters are a RESULT of the module parameters. -->
@@ -72146,7 +71999,7 @@ parameters are a RESULT of the module parameters. -->
    </parameter>
    <parameter name="associatedReset">
     <type>java.lang.String</type>
-    <value>reset</value>
+    <value>rst</value>
     <derived>false</derived>
     <enabled>true</enabled>
     <visible>true</visible>
@@ -72411,22 +72264,10 @@ parameters are a RESULT of the module parameters. -->
    <type>avalon</type>
    <isStart>false</isStart>
    <port>
-    <name>avs_address</name>
-    <direction>Input</direction>
-    <width>2</width>
-    <role>address</role>
-   </port>
-   <port>
     <name>avs_read</name>
     <direction>Input</direction>
     <width>1</width>
     <role>read</role>
-   </port>
-   <port>
-    <name>avs_readdata</name>
-    <direction>Output</direction>
-    <width>32</width>
-    <role>readdata</role>
    </port>
    <port>
     <name>avs_write</name>
@@ -72435,10 +72276,169 @@ parameters are a RESULT of the module parameters. -->
     <role>write</role>
    </port>
    <port>
+    <name>avs_address</name>
+    <direction>Input</direction>
+    <width>2</width>
+    <role>address</role>
+   </port>
+   <port>
+    <name>avs_readdata</name>
+    <direction>Output</direction>
+    <width>32</width>
+    <role>readdata</role>
+   </port>
+   <port>
     <name>avs_writedata</name>
     <direction>Input</direction>
     <width>32</width>
     <role>writedata</role>
+   </port>
+  </interface>
+  <interface name="rst" kind="reset_sink" version="24.1">
+   <!-- The connection points exposed by a module instance for the
+particular module parameters. Connection points and their
+parameters are a RESULT of the module parameters. -->
+   <parameter name="associatedClock">
+    <type>java.lang.String</type>
+    <value>clk</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="synchronousEdges">
+    <type>com.altera.sopcmodel.reset.Reset$Edges</type>
+    <value>DEASSERT</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="deviceFamily">
+    <type>java.lang.String</type>
+    <value>UNKNOWN</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="generateLegacySim">
+    <type>boolean</type>
+    <value>false</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <type>reset</type>
+   <isStart>false</isStart>
+   <port>
+    <name>rst</name>
+    <direction>Input</direction>
+    <width>1</width>
+    <role>reset</role>
+   </port>
+  </interface>
+  <interface name="pwm_controller" kind="conduit_end" version="24.1">
+   <!-- The connection points exposed by a module instance for the
+particular module parameters. Connection points and their
+parameters are a RESULT of the module parameters. -->
+   <parameter name="associatedClock">
+    <type>java.lang.String</type>
+    <value>clk</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="associatedReset">
+    <type>java.lang.String</type>
+    <value></value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="deviceFamily">
+    <type>java.lang.String</type>
+    <value>UNKNOWN</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="generateLegacySim">
+    <type>boolean</type>
+    <value>false</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <type>conduit</type>
+   <isStart>false</isStart>
+   <port>
+    <name>r_output</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>r_output</role>
+   </port>
+   <port>
+    <name>g_output</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>g_output</role>
+   </port>
+   <port>
+    <name>b_output</name>
+    <direction>Output</direction>
+    <width>1</width>
+    <role>b_output</role>
+   </port>
+  </interface>
+  <interface name="clk" kind="clock_sink" version="24.1">
+   <!-- The connection points exposed by a module instance for the
+particular module parameters. Connection points and their
+parameters are a RESULT of the module parameters. -->
+   <parameter name="externallyDriven">
+    <type>boolean</type>
+    <value>false</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>false</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="ptfSchematicName">
+    <type>java.lang.String</type>
+    <value></value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>false</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="deviceFamily">
+    <type>java.lang.String</type>
+    <value>UNKNOWN</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <parameter name="generateLegacySim">
+    <type>boolean</type>
+    <value>false</value>
+    <derived>false</derived>
+    <enabled>true</enabled>
+    <visible>true</visible>
+    <valid>true</valid>
+   </parameter>
+   <type>clock</type>
+   <isStart>false</isStart>
+   <port>
+    <name>clk</name>
+    <direction>Input</direction>
+    <width>1</width>
+    <role>clk</role>
    </port>
   </interface>
  </module>
@@ -80427,11 +80427,11 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>interrupt_sender</endConnectionPoint>
  </connection>
  <connection
-   name="hps_bridges.h2f_lw/led_patterns_0.s1"
+   name="hps_bridges.h2f_lw/pwm_avalon_0.avalon_slave_0"
    kind="avalon"
    version="24.1"
    start="hps_bridges.h2f_lw"
-   end="led_patterns_0.s1">
+   end="pwm_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority">
    <type>int</type>
    <value>1</value>
@@ -80474,15 +80474,15 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>hps_bridges</startModule>
   <startConnectionPoint>h2f_lw</startConnectionPoint>
-  <endModule>led_patterns_0</endModule>
-  <endConnectionPoint>s1</endConnectionPoint>
+  <endModule>pwm_avalon_0</endModule>
+  <endConnectionPoint>avalon_slave_0</endConnectionPoint>
  </connection>
  <connection
-   name="jtag_mm1.master/led_patterns_0.s1"
+   name="jtag_mm1.master/pwm_avalon_0.avalon_slave_0"
    kind="avalon"
    version="24.1"
    start="jtag_mm1.master"
-   end="led_patterns_0.s1">
+   end="pwm_avalon_0.avalon_slave_0">
   <parameter name="arbitrationPriority">
    <type>int</type>
    <value>1</value>
@@ -80525,35 +80525,8 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>jtag_mm1</startModule>
   <startConnectionPoint>master</startConnectionPoint>
-  <endModule>led_patterns_0</endModule>
-  <endConnectionPoint>s1</endConnectionPoint>
- </connection>
- <connection
-   name="fpga_clk.clk/led_patterns_0.clk"
-   kind="clock"
-   version="24.1"
-   start="fpga_clk.clk"
-   end="led_patterns_0.clk">
-  <parameter name="deviceFamily">
-   <type>java.lang.String</type>
-   <value>UNKNOWN</value>
-   <derived>false</derived>
-   <enabled>true</enabled>
-   <visible>true</visible>
-   <valid>true</valid>
-  </parameter>
-  <parameter name="generateLegacySim">
-   <type>boolean</type>
-   <value>false</value>
-   <derived>false</derived>
-   <enabled>true</enabled>
-   <visible>true</visible>
-   <valid>true</valid>
-  </parameter>
-  <startModule>fpga_clk</startModule>
-  <startConnectionPoint>clk</startConnectionPoint>
-  <endModule>led_patterns_0</endModule>
-  <endConnectionPoint>clk</endConnectionPoint>
+  <endModule>pwm_avalon_0</endModule>
+  <endConnectionPoint>avalon_slave_0</endConnectionPoint>
  </connection>
  <connection
    name="fpga_clk.clk/jtag_mm1.clk"
@@ -80580,6 +80553,33 @@ parameters are a RESULT of the module parameters. -->
   <startModule>fpga_clk</startModule>
   <startConnectionPoint>clk</startConnectionPoint>
   <endModule>jtag_mm1</endModule>
+  <endConnectionPoint>clk</endConnectionPoint>
+ </connection>
+ <connection
+   name="fpga_clk.clk/pwm_avalon_0.clk"
+   kind="clock"
+   version="24.1"
+   start="fpga_clk.clk"
+   end="pwm_avalon_0.clk">
+  <parameter name="deviceFamily">
+   <type>java.lang.String</type>
+   <value>UNKNOWN</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <parameter name="generateLegacySim">
+   <type>boolean</type>
+   <value>false</value>
+   <derived>false</derived>
+   <enabled>true</enabled>
+   <visible>true</visible>
+   <valid>true</valid>
+  </parameter>
+  <startModule>fpga_clk</startModule>
+  <startConnectionPoint>clk</startConnectionPoint>
+  <endModule>pwm_avalon_0</endModule>
   <endConnectionPoint>clk</endConnectionPoint>
  </connection>
  <connection
@@ -80637,11 +80637,11 @@ parameters are a RESULT of the module parameters. -->
   <endConnectionPoint>clk_reset</endConnectionPoint>
  </connection>
  <connection
-   name="fpga_clk.clk_reset/led_patterns_0.reset"
+   name="fpga_clk.clk_reset/pwm_avalon_0.rst"
    kind="reset"
    version="24.1"
    start="fpga_clk.clk_reset"
-   end="led_patterns_0.reset">
+   end="pwm_avalon_0.rst">
   <parameter name="deviceFamily">
    <type>java.lang.String</type>
    <value>UNKNOWN</value>
@@ -80660,15 +80660,15 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>fpga_clk</startModule>
   <startConnectionPoint>clk_reset</startConnectionPoint>
-  <endModule>led_patterns_0</endModule>
-  <endConnectionPoint>reset</endConnectionPoint>
+  <endModule>pwm_avalon_0</endModule>
+  <endConnectionPoint>rst</endConnectionPoint>
  </connection>
  <connection
-   name="hps_bridges.h2f_reset/led_patterns_0.reset"
+   name="hps_bridges.h2f_reset/pwm_avalon_0.rst"
    kind="reset"
    version="24.1"
    start="hps_bridges.h2f_reset"
-   end="led_patterns_0.reset">
+   end="pwm_avalon_0.rst">
   <parameter name="deviceFamily">
    <type>java.lang.String</type>
    <value>UNKNOWN</value>
@@ -80687,8 +80687,8 @@ parameters are a RESULT of the module parameters. -->
   </parameter>
   <startModule>hps_bridges</startModule>
   <startConnectionPoint>h2f_reset</startConnectionPoint>
-  <endModule>led_patterns_0</endModule>
-  <endConnectionPoint>reset</endConnectionPoint>
+  <endModule>pwm_avalon_0</endModule>
+  <endConnectionPoint>rst</endConnectionPoint>
  </connection>
  <plugin>
   <instanceCount>1</instanceCount>
@@ -81084,10 +81084,10 @@ parameters are a RESULT of the module parameters. -->
  </plugin>
  <plugin>
   <instanceCount>1</instanceCount>
-  <name>led_patterns</name>
+  <name>pwm_avalon</name>
   <type>com.altera.entityinterfaces.IElementClass</type>
   <subtype>com.altera.entityinterfaces.IModule</subtype>
-  <displayName>led_patterns</displayName>
+  <displayName>pwm_avalon</displayName>
   <version>1.0</version>
  </plugin>
  <plugin>
