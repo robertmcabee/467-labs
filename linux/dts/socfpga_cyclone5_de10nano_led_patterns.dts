@@ -1,4 +1,7 @@
 #include "socfpga_cyclone5_de10nano.dtsi"
 /{
-    
+    led_patterns: led_patterns@ff200000 {
+        compatible = "mcabee,led_patterns";
+        reg = <0xff200020 16>;
+    };
 };
