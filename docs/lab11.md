@@ -6,7 +6,11 @@ For this lab, I created a new `/linux/led_patterns.c` file that compiles to a .k
 
 ## Deliverables
 
+**[Demo Video 1](https://youtube.com/shorts/CNc65XR8qp0)**
 
+**[Demo Video 2](https://youtu.be/5U0sPcPaVdk)**
+
+**[Demo Video 3](https://youtube.com/shorts/BEy2g9PGsoA)**
 
 ### Questions 
 
