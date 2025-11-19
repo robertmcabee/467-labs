@@ -144,10 +144,7 @@ static ssize_t sw_led_control_store(struct device *dev, struct device_attribute 
 
 /**
 * base_period_show() - Return the base_period value to user-space via sysfs.
-* @dev: Device structure for the led_patterns cecho 0x55 > $LED_REG
-sleep 0.25
-echo 0xaa > $LED_REG
-sleep 0.25omponent. This
+* @dev: Device structure for the led_patterns component. This
 * device struct is embedded in the led_patterns' platform
 * device struct.
 * @attr: Unused.
@@ -163,10 +160,7 @@ static ssize_t base_period_show(struct device *dev, struct device_attribute *att
     return scnprintf(buf, PAGE_SIZE, "%u\n", base_period);
 }
 
-/**echo 0x55 > $LED_REG
-sleep 0.25
-echo 0xaa > $LED_REG
-sleep 0.25
+/**
 * base_period_store() - Store the base_period value.
 * @dev: Device structure for the led_patterns component. This
 * device struct is embedded in the led_patterns' platform
@@ -392,11 +386,6 @@ static int led_patterns_probe(struct platform_device *pdev)
     iowrite32(1, priv->sw_led_control);
     iowrite32(0xff, priv->led_reg);
 
-    /* Attach the led patterns's private data to the platform device's struct.
-    * This is so we can access our state container in the other functions.
-    */
-    platform_set_drvdata(pdev, priv);
-
     // Initialize the misc device parameters
     priv->miscdev.minor = MISC_DYNAMIC_MINOR;
     priv->miscdev.name = "led_patterns";
@@ -424,7 +413,7 @@ static int led_patterns_probe(struct platform_device *pdev)
 * led_patterns_remove() - Remove an led patterns device.
 * @pdev: Platform device structure associated with our led patterns device.
 *
-* This function is called when an led patterns devicee is removed or
+* This function is called when an led patterns device is removed or
 * the driver is removed.
 */
 static void led_patterns_remove(struct platform_device *pdev)
